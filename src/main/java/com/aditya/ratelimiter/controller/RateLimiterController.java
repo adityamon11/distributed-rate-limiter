@@ -1,6 +1,7 @@
 package com.aditya.ratelimiter.controller;
 
-import com.aditya.ratelimiter.service.RateLimiterService;
+import com.aditya.ratelimiter.RateLimiter;
+import com.aditya.ratelimiter.service.TokenBucketRateLimiter;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -9,25 +10,16 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api")
 public class RateLimiterController {
 
-    private final RateLimiterService rateLimiterService;
+    private final RateLimiter rateLimiter;
 
-    public RateLimiterController(RateLimiterService rateLimiterService) {
-        this.rateLimiterService = rateLimiterService;
+    public RateLimiterController(RateLimiter rateLimiter) {
+        this.rateLimiter = rateLimiter;
     }
 
     @GetMapping("/test")
     public ResponseEntity<String> testEndpoint(
             @RequestHeader("userId") String userId
     ) {
-
-        boolean allowed = rateLimiterService.allowRequest(userId);
-
-        if (allowed) {
-            return ResponseEntity.ok("Request Allowed");
-        }
-
-        return ResponseEntity
-                .status(HttpStatus.TOO_MANY_REQUESTS)
-                .body("Rate limit exceeded");
+        return ResponseEntity.ok("Request Allowed");
     }
 }
